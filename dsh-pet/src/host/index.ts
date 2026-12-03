@@ -27,6 +27,7 @@ import { DEEPSEEK_OFFICIAL_PROVIDER_ID } from './balance/providers/deepseek-offi
 import { ensureDeepseekAsrProvider } from './voice/builtin-deepseek-asr.ts';
 import { ensureDeepseekTtsProvider } from './voice/builtin-deepseek-tts.ts';
 import { ensureDshSpeechProvider } from './voice/builtin-dsh.ts';
+import { ensureHermesAsrProvider } from './voice/builtin-hermes-asr.ts';
 import { ensureEdgeProvider } from './voice/builtin-edge.ts';
 import { credentialRef } from '@deepseek-ai/dsh-credentials';
 import { createVoiceService } from './voice/speak.ts';
@@ -132,6 +133,7 @@ export function apply(ctx: any): void {
   };
   ensureDeepseekTtsProvider({ resolveKey: resolveDeepseekKey });
   ensureDeepseekAsrProvider({ resolveKey: resolveDeepseekKey });
+  ensureHermesAsrProvider();
 
   /** 读配置里的长期记忆段：每次现读，改完配置不必重启。 */
   const memoryBlock = (): Record<string, unknown> => {
