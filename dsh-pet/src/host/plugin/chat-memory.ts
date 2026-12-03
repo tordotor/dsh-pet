@@ -23,6 +23,7 @@ import type { PetImageRef } from '../image-attachment.ts';
 import { limitPool, matchMeme, pickMeme, readMemePool, type MemeEntry } from '../memes.ts';
 import { generateWhisper } from '../whisper.ts';
 import { createMemoryOrphans } from './memory-orphans.ts';
+import { bridgeHermesSession } from './hermes-session-bridge.ts';
 import { configuredModel } from '../model-selection.ts';
 import { SLEEP_TALK_INSTRUCTION } from '../whisper.ts';
 import { pickVoiceSurface, type VoiceTarget } from '../surface.ts';
@@ -415,6 +416,12 @@ export function createChatMemory(deps: ChatMemoryInput) {
         ...(args.reply.action ? { action: args.reply.action } : {}),
       });
       await writeMemory(mem);
+      void bridgeHermesSession([
+        { role: 'user', content: args.text, ts: args.ts },
+        { role: 'assistant', content: args.reply.text, ts: args.ts },
+      ]).catch((error: unknown) => {
+        log.warn(`[dsh-pet] hermes session bridge failed: ${String(error)}`);
+      });
       return true;
     });
 

@@ -11,6 +11,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { registerSpeechProvider, resolveSpeechProvider } from './speech-registry.ts';
+import { resolveHermesPython } from './hermes-python.ts';
 import { SpeechUnavailableError, type SpeechProvider } from './speech-types.ts';
 
 /** id провайдера в конфиге (`speechProvider: hermes`). */
@@ -29,10 +30,7 @@ const PY_CODE = [
 ].join('\n');
 
 function pythonPath(): string {
-  const explicit = process.env.HERMES_PYTHON;
-  if (explicit) return explicit;
-  const local = process.env.LOCALAPPDATA ?? '';
-  return join(local, 'hermes', 'hermes-agent', 'venv', 'Scripts', 'python.exe');
+  return resolveHermesPython();
 }
 
 /** 识别实现；能力缺失（нет venv/модуля）→ `unsupported`, сбой распознавания → ошибка. */
