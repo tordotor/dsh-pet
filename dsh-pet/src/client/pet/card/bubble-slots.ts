@@ -20,6 +20,33 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type * as ReactNS from 'react';
 import type { jsx } from 'react/jsx-runtime';
 
+/** Человеческие подписи к инструментам: пузырь не должен показывать «Инструмент: terminal». */
+const TOOL_PHRASES: Record<string, string[]> = {
+  terminal: ['Копаюсь в терминале~', 'Проверяю команды…', 'Заглядываю в консоль…'],
+  read_file: ['Читаю файл…', 'Просматриваю строчки…'],
+  write_file: ['Записываю файл…', 'Сохраняю текст…'],
+  patch: ['Правлю код…', 'Вношу правки…'],
+  execute_code: ['Считаю…', 'Запускаю код…'],
+  web_search: ['Ищу в интернете…', 'Листаю выдачу…'],
+  web_extract: ['Читаю страницу…'],
+  vision_analyze: ['Разглядываю картинку…'],
+  browser_exec: ['Смотрю в браузере…'],
+  todo_list: ['Составляю список…'],
+  delegate_task: ['Поручаю помощникам…'],
+  text_to_speech: ['Проговариваю вслух…'],
+  session_search: ['Роюсь в прошлых сессиях…'],
+};
+const FALLBACK_PHRASES = ['Работаю…', 'Занята делом~', 'Ещё чуть-чуть…'];
+
+/** «Инструмент: terminal» → человеческая фраза; прочий текст не трогаем. */
+function humanWorkText(text: string): string {
+  const prefix = 'Инструмент:';
+  if (!text.startsWith(prefix)) return text;
+  const tool = text.slice(prefix.length).trim();
+  const pool = TOOL_PHRASES[tool] ?? FALLBACK_PHRASES;
+  return pool[Math.floor(Math.random() * pool.length)] ?? text;
+}
+
 /** 当前该挂哪个气泡；`none` 表示哪个条件都不成立。 */
 export type BubbleSlot = 'todo' | 'work-terminal' | 'whisper' | 'balance' | 'env' | 'work' | 'none';
 
@@ -383,7 +410,7 @@ export function createBubbleSlots(rt: BubbleSlotsRuntime, components: BubbleComp
         // 拿不到会话就别做成可点：点下去没有任何去处，比不可点更糟。
         const onClick = sessionId !== '' && onFocus !== undefined ? () => onFocus(sessionId) : undefined;
         return h(WhisperBubble, {
-          text: workText,
+          text: humanWorkText(workText),
           on: workOn,
           ...(onClick === undefined ? {} : { onClick }),
         });
