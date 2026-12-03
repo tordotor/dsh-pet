@@ -19,6 +19,7 @@ import { BUBBLE_DURATION_MS } from '../timings.ts';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type * as ReactNS from 'react';
 import type { jsx } from 'react/jsx-runtime';
+import { ANIM_LABELS } from '../../../shared/menu/tree.ts';
 
 /** Человеческие подписи к инструментам: пузырь не должен показывать «Инструмент: terminal». */
 const TOOL_PHRASES: Record<string, string[]> = {
@@ -47,6 +48,14 @@ function humanWorkText(text: string): string {
   return pool[Math.floor(Math.random() * pool.length)] ?? text;
 }
 
+/** Подпись рабочего пузыря по текущей анимации; служебные клипы оставляют прежний текст. */
+function workCaption(anim: string, fallback: string): string {
+  const label = ANIM_LABELS[anim];
+  if (label === undefined) return fallback;
+  if (label.startsWith('Баланс') || label.startsWith('Статус')) return fallback;
+  return label + '…';
+}
+
 /** 当前该挂哪个气泡；`none` 表示哪个条件都不成立。 */
 export type BubbleSlot = 'todo' | 'work-terminal' | 'whisper' | 'balance' | 'env' | 'work' | 'none';
 
@@ -54,6 +63,8 @@ export type BubbleSlot = 'todo' | 'work-terminal' | 'whisper' | 'balance' | 'env
 export interface BubbleSlotInput {
   /** 待办面板是否打开；打开时独占槽位，其余气泡一律让位。 */
   todoOn: boolean;
+  /** Текущая анимация: подпись пузыря идёт за ней. */
+  anim: string;
   /** 工作状态是否为终态（success / error）。 */
   workTerminal: boolean;
   /** 工作气泡是否点亮。 */
@@ -410,7 +421,7 @@ export function createBubbleSlots(rt: BubbleSlotsRuntime, components: BubbleComp
         // 拿不到会话就别做成可点：点下去没有任何去处，比不可点更糟。
         const onClick = sessionId !== '' && onFocus !== undefined ? () => onFocus(sessionId) : undefined;
         return h(WhisperBubble, {
-          text: humanWorkText(workText),
+          text: workCaption(input.anim, humanWorkText(workText)),
           on: workOn,
           ...(onClick === undefined ? {} : { onClick }),
         });

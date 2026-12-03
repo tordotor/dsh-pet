@@ -115,7 +115,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 /** Русские подписи анимаций: имя .webm остаётся ключом. */
-const ANIM_LABELS: Record<string, string> = {
+export const ANIM_LABELS: Record<string, string> = {
 	"三球抛接": "Жонглирует тремя шарами",
 	"下五子棋": "Играет в гомоку",
 	"东张西望": "Оглядывается",

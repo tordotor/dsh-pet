@@ -126,6 +126,7 @@ export function createCardRuntime(rt: PetRuntime) {
 
     // 四种气泡的单槽：显隐、停留计时与优先级都在 bubble-slots，这里只喂视图输入。
     const bubbles = useBubbleSlots({
+      anim: card.state.anim,
       assetRoot: cfg.assetRoot,
       balance,
       balanceEnabled: cfg.balanceEnabled,
