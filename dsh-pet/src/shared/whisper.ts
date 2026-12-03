@@ -48,7 +48,7 @@ export const MEME_BUBBLE_CLASS = 'has-img';
  *  max-width:100% 是兜底：关掉 followPet 把字号调小后，固定宽度的图会戳出气泡。 */
 export const MEME_BUBBLE_CSS = [
   '.pet-bub-img{--m:var(--f,calc(var(--dsh-pet-size,var(--pet-size,462px))*0.0455));display:block;' +
-    'width:calc(var(--m)*7.4725);max-width:100%;height:auto;border-radius:calc(var(--m)*0.5714);' +
+    'width:calc(var(--m)*5.6);max-width:100%;height:auto;border-radius:calc(var(--m)*0.5714);' +
     'margin:0 auto calc(var(--m)*0.3736);object-fit:cover;pointer-events:none;user-select:none}',
   '.pet-bubble.has-img,.dsh-pet-bubble.has-img{min-width:0}',
   // 语音状态角标：两端共用；绝对定位在气泡右下角，不参与文字排版、不撑高气泡。
