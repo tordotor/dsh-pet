@@ -14,13 +14,16 @@ export interface VoiceInfo {
   readonly default: boolean;
 }
 
-/** 内置实现的四个中文音色；标记 `default` 的那个是缺省值。 */
+/** 内置音色；标记 `default` 的那个是缺省值。 */
 export const VOICES: readonly VoiceInfo[] = [
-  { id: 'zh-CN-XiaoxiaoNeural', name: '晓晓', tag: '女 · 通用', default: false },
-  { id: 'zh-CN-XiaoyiNeural', name: '晓伊', tag: '女 · 活泼', default: true },
-  { id: 'zh-CN-YunxiNeural', name: '云希', tag: '男 · 年轻', default: false },
-  { id: 'zh-CN-YunjianNeural', name: '云健', tag: '男 · 沉稳', default: false },
+  { id: 'ru-RU-SvetlanaNeural', name: 'Светлана', tag: 'жен. · спокойный', default: true },
+  { id: 'ru-RU-DariyaNeural', name: 'Дария', tag: 'жен. · живой', default: false },
+  { id: 'ru-RU-DmitryNeural', name: 'Дмитрий', tag: 'муж. · спокойный', default: false },
+  { id: 'zh-CN-XiaoxiaoNeural', name: 'Сяосяо', tag: 'кит. · жен. · обычный', default: false },
+  { id: 'zh-CN-XiaoyiNeural', name: 'Сяои', tag: 'кит. · жен. · живой', default: false },
+  { id: 'zh-CN-YunxiNeural', name: 'Юньси', tag: 'кит. · муж. · молодой', default: false },
+  { id: 'zh-CN-YunjianNeural', name: 'Юньцзянь', tag: 'кит. · муж. · спокойный', default: false },
 ];
 
 /** 默认音色 id；内置实现用它做 ensure 的探针，必须与 {@link VOICES} 里 `default` 标记的那个一致。 */
-export const DEFAULT_VOICE = 'zh-CN-XiaoyiNeural';
+export const DEFAULT_VOICE = 'ru-RU-SvetlanaNeural';
