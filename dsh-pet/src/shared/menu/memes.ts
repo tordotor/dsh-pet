@@ -54,9 +54,39 @@ export function groupMemes(source: MemeGroupSource): MemeGroups {
   return { chat: names.slice(0, take), other: names.slice(take) };
 }
 
+/** Русские подписи мемов: имя файла остаётся ключом, в меню показывается перевод. */
+const MEME_LABELS: Readonly<Record<string, string>> = {
+  '吃白饭的大肥鱼': 'Дармоед с миской риса',
+  '大的要来啦': 'Большое идёт',
+  '大的药来了': 'Большая таблетка',
+  '要不直接骂他': 'Может, сразу обругать?',
+  '死掉了': 'Умер',
+  '深度睡眠': 'Глубокий сон',
+  '大烧货': 'Дорогое удовольствие',
+  '先养着吧': 'Пусть пока поживёт',
+  '吃饱饱摸肚子': 'Наелась и гладит пузо',
+  '誓死践行开源精神': 'Дух open source до конца',
+  '电死你': 'Ударю током',
+  '可爱': 'Милашка',
+  'token给妈妈保管': 'Токены — маме',
+  '假如给我三天多模态': 'Дай мне три дня мультимодальности',
+  '厉害了我的鲸': 'Молодец, кит',
+  '哦鲸鲸': 'Ага, кит',
+  '压力一只大肥鱼': 'Давление на кита',
+  '黎曼猜想没证明喵': 'Гипотеза Римана не доказана, мяу',
+  '除了调情没啥用': 'Кроме флирта — никакой пользы',
+  '我不更新你们用什么': 'Без обновлений чем пользуетесь?',
+  '哪来的电脑病毒': 'Откуда вирус?',
+  '鱼片有资源吗': 'Есть ресурсы, рыбка?',
+  '大师这个区是什么意思': 'Мастер, что значит этот иероглиф?',
+  '就骚了怎么滴吧': 'Ну и что, что наглая?',
+  '完蛋了把黄油删了': 'Ой, я удалила масло',
+  '就一碗': 'Всего одна миска',
+};
+
 /** 单张图 → 菜单叶子：点它就是「用这张图说一句」；给了缩略图地址就带上，菜单据此画小图。 */
 function memeLeaf(name: string, thumbOf?: (name: string) => string): MenuLeaf {
-  const leaf: MenuLeaf = { label: name, action: 'whisper', image: name };
+  const leaf: MenuLeaf = { label: MEME_LABELS[name] ?? name, action: 'whisper', image: name };
   if (thumbOf) leaf.thumb = thumbOf(name);
   return leaf;
 }
@@ -91,8 +121,8 @@ export function buildMemeBranch(source: MemeGroupSource, thumbOf?: (name: string
   const { chat, other } = groupMemes(source);
   const leaf = (name: string): MenuLeaf => memeLeaf(name, thumbOf);
   const groups: MenuNode[] = [];
-  if (chat.length > 0) groups.push({ label: '纳入对话的配图', children: chat.map(leaf) });
-  if (other.length > 0) groups.push({ label: '其他', children: other.map(leaf) });
+  if (chat.length > 0) groups.push({ label: 'В картинки чата', children: chat.map(leaf) });
+  if (other.length > 0) groups.push({ label: 'Другое', children: other.map(leaf) });
   if (groups.length === 0) return null;
   return { id: 'meme', label: MENU_LABELS.meme, children: groups };
 }

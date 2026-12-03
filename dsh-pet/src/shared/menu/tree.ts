@@ -100,9 +100,18 @@ export function buildMoreBranch(items: readonly MenuMoreItem[]): MenuBranch | nu
 
 /** 事件名 → 分类标签（无映射时用事件名本身）。 */
 const EVENT_LABELS: Record<string, string> = {
-  balance: '余额档位',
-  whisper: '碎碎念',
-  workStatus: '工作状态',
+  balance: 'Баланс',
+  whisper: 'Бормотание',
+  workStatus: 'Статус работы',
+};
+
+/** Категории случайных действий: id остаётся ключом, в меню — перевод. */
+const CATEGORY_LABELS: Record<string, string> = {
+  '小动作': 'Мелкие действия',
+  '玩耍': 'Игры',
+  '吃什么': 'Еда',
+  '时节': 'Сезонное',
+  '文字': 'Текст',
 };
 
 /** 把动画名包成叶子。 */
@@ -112,11 +121,11 @@ export const leaf = (anim: string): MenuLeaf => ({ label: anim, anim });
 export function buildMenuTree(animations: Animations): MenuNode[] {
   const groups: MenuNode[] = [];
   const pools: Array<[string, string[]]> = [
-    ['待机', animations.idle],
-    ['转向', animations.turn],
-    ['拖拽', animations.drag],
-    ['点击回应', animations.clicks],
-    ['移动', animations.moves.actions.map((m) => m.name)],
+    ['Стойка', animations.idle],
+    ['Поворот', animations.turn],
+    ['Перетаскивание', animations.drag],
+    ['Отклик', animations.clicks],
+    ['Ходьба', animations.moves.actions.map((m) => m.name)],
   ];
   for (const [label, pool] of pools) {
     if (pool.length) groups.push({ label, children: pool.map(leaf) });
@@ -124,7 +133,7 @@ export function buildMenuTree(animations: Animations): MenuNode[] {
   // 随机动作分类：noMirror 分类照样可点播，播放端朝右时强制朝左（见 isNoMirrorAnimation）
   const cats = (animations.categories ?? []).filter((c) => c.actions.length > 0);
   for (const c of cats) {
-    groups.push({ label: c.id, children: c.actions.map(leaf) });
+    groups.push({ label: CATEGORY_LABELS[c.id] ?? c.id, children: c.actions.map(leaf) });
   }
   // 事件动画：每个事件一个分类，不来自随机链；数组槽位展平为逐个叶子，候选都可点播预览。
   const events = animations.events ?? {};
