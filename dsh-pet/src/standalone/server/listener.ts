@@ -173,6 +173,18 @@ export function createRequestListener(
   };
 }
 
+/** На порту уже работает наш экземпляр? Тогда второй запуск должен упасть, а не взять следующий порт. */
+async function isOurInstance(port: number): Promise<boolean> {
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(800) });
+    if (!res.ok) return false;
+    const body = (await res.json().catch(() => null)) as { version?: unknown } | null;
+    return typeof body?.version === 'string';
+  } catch {
+    return false;
+  }
+}
+
 /** 从首选端口起逐个尝试，只接受 EADDRINUSE 后继续。 */
 async function bindFirstFree(server: HttpServer, preferred: number, logger: StandaloneLogger): Promise<number> {
   for (let port = preferred; port < preferred + PORT_SCAN_LIMIT; port += 1) {
@@ -197,6 +209,8 @@ async function bindFirstFree(server: HttpServer, preferred: number, logger: Stan
       return bound;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;
+      // Порт занят: если это dsh-pet — выходим, иначе (чужое приложение) пробуем следующий.
+      if (await isOurInstance(port)) throw new Error(`dsh-pet уже запущен на порту ${port}`);
     }
   }
   throw new Error(`从 ${preferred} 起连续 ${PORT_SCAN_LIMIT} 个端口都被占用`);
