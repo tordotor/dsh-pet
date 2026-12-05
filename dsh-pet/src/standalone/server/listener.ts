@@ -178,8 +178,8 @@ async function isOurInstance(port: number): Promise<boolean> {
   try {
     const res = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(800) });
     if (!res.ok) return false;
-    const body = (await res.json().catch(() => null)) as { version?: unknown } | null;
-    return typeof body?.version === 'string';
+    const body = (await res.json().catch(() => null)) as { name?: unknown; plugin?: { version?: unknown } } | null;
+    return body?.name === 'dsh-pet-standalone' || typeof body?.plugin?.version === 'string';
   } catch {
     return false;
   }
