@@ -14,7 +14,7 @@ export const MENU_CSS = [
   '.dsh-pet-menu{position:fixed;left:0;top:0;z-index:2147483000;color:#c0ad8b;font-size:13px;line-height:1.5;',
   "font-family:'Microsoft YaHei UI','Segoe UI','PingFang SC',sans-serif;user-select:none;pointer-events:auto}",
   '.dsh-pet-menu,.dsh-pet-menu *{box-sizing:border-box}',
-  '.dsh-pet-menu-column{position:absolute;min-width:150px;max-width:300px;padding:4px;',
+  '.dsh-pet-menu-column{position:absolute;min-width:132px;max-width:190px;padding:4px;',
   'background:rgba(17,19,21,.97);border:1px solid rgba(192,173,139,.25);border-radius:8px;',
   'box-shadow:0 10px 32px rgba(0,0,0,.5);max-height:min(62vh,460px);overflow-y:auto;',
   // 自定义滚动条：Chromium 系走 ::-webkit-scrollbar，Firefox 走 scrollbar-width/scrollbar-color；
@@ -28,7 +28,7 @@ export const MENU_CSS = [
   'border:2px solid transparent;background-clip:content-box}',
   '.dsh-pet-menu-column::-webkit-scrollbar-corner{background:transparent}',
   '.dsh-pet-menu-item{position:relative;display:flex;align-items:center;justify-content:space-between;',
-  'gap:14px;padding:5px 12px;border-radius:6px;white-space:nowrap;cursor:default}',
+  'gap:10px;padding:4px 9px;border-radius:6px;white-space:nowrap;cursor:default}',
   '.dsh-pet-menu-item:hover{background:rgba(192,173,139,.14)}',
   // 文字占满剩余宽度：菜单项是 space-between 的 flex 行，label 吃掉弹性空间后，箭头与 hint 才会贴右。
   // 按类名选而不是 `>span:first-child`——带缩略图的项里第一个子节点是 img。

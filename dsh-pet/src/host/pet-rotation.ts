@@ -6,13 +6,39 @@
  * порядок стабилен, новые паки подхватываются без перезапуска.
  * @module dsh-pet/src/host/pet-rotation
  */
-import { readAllConfig } from './config.ts';
+import { findPetInstance, readAllConfig, saveUserConfig } from './config.ts';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolveConfigLayer } from './routes/config/layer.ts';
 import type { PetRouteDeps } from './routes/types.ts';
 import { setPetDisplay } from './routes/config/display.ts';
 
 const ROTATE_MS = 60_000;
 
 type RotationLog = { info(message: string): void; warn(message: string): void };
+
+/** Переносит position на целевого питомца: новый персонаж появляется там же, где стоял предыдущий. */
+async function writePetPosition(
+  deps: PetRouteDeps,
+  log: RotationLog,
+  id: string,
+  position: unknown,
+): Promise<void> {
+  try {
+    const merged = readAllConfig(deps.configPaths);
+    const hit = findPetInstance(merged, id);
+    if (!hit) return;
+    const resolved = resolveConfigLayer(deps, hit.entry);
+    if (!resolved.ok) return;
+    const layerPets = Array.isArray(hit.conf.pets) ? (hit.conf.pets as Record<string, unknown>[]) : [];
+    const pets = layerPets.map((p) => (String(p.id) === id ? { ...p, position } : p));
+    const clean = saveUserConfig({ pets }, resolved.layer.existing);
+    if (!clean) return;
+    await mkdir(resolved.layer.dir, { recursive: true });
+    await writeFile(resolved.layer.path, JSON.stringify(clean, null, 2), 'utf8');
+  } catch (e) {
+    log.warn(`[dsh-pet] не удалось перенести позицию: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 /** Запускает таймер ротации; возвращает остановку (для тестов и dispose). */
 export function startPetRotation(deps: PetRouteDeps, log: RotationLog): () => void {
@@ -32,6 +58,8 @@ export function startPetRotation(deps: PetRouteDeps, log: RotationLog): () => vo
       const ids = pets.map((p) => String(p.id)).filter(Boolean);
       if (ids.length < 2) return;
       const target = ids[cursor++ % ids.length];
+      const current = pets.find((p) => String(p.id) !== target && String(p.display ?? 'none') !== 'none');
+      if (current?.position) await writePetPosition(deps, log, target, current.position);
       for (const p of pets) {
         const id = String(p.id);
         if (id !== target && String(p.display ?? 'none') !== 'none') {
