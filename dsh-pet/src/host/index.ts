@@ -4,6 +4,7 @@
  * @module dsh-pet/src/host/index
  */
 import { createHostSetup } from './plugin/setup.ts';
+import { startPetRotation } from './pet-rotation.ts';
 import { readAllConfig } from './config.ts';
 import { currentEnvironment, setCityProvider } from './environment.ts';
 import { createHttpRoute, registerHttpRoute } from './plugin/http-route.ts';
@@ -276,4 +277,7 @@ export function apply(ctx: any): void {
 
   // 路由就绪后拉起桌面 Helper（Electron 缺失时仅告警，不影响 DSH 与浏览器 overlay）
   startHelper();
+
+  // Ротация видимых питомцев: раз в минуту следующий по кругу.
+  startPetRotation(deps, log);
 }
