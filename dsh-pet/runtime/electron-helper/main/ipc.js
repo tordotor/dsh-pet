@@ -109,7 +109,7 @@ function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute }) {
     petWindows.setWindowIgnore(win, ignoring);
   });
 
-  // 拖拽持有完整输入租约；菜单/对话则由 petWindows.state.inputRegions 把交互限制在实际控件矩形内。
+  // 拖拽持有完整输入租约；菜单/Диалог则由 petWindows.state.inputRegions 把交互限制在实际控件矩形内。
   // 这里只存标记、不直接翻窗口——唯一出口仍是 setWindowIgnore，否则两条通道会抢着翻同一个窗口。
   ipcMain.on('pet:input-busy', (event, busy) => {
     const win = BrowserWindow.fromWebContents(event.sender);
@@ -195,5 +195,24 @@ function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute }) {
     return { mediaType: 'image/jpeg', data, width, height, bytes: Math.floor((data.length * 3) / 4) };
   });
 }
+
+
+// Позиции, куда пользователь перетащил питомцев: переживают рестарт helper.
+const fsPos = require('node:fs');
+const pathPos = require('node:path');
+const { app: appPos } = require('electron');
+function positionsFile() { return pathPos.join(appPos.getPath('userData'), 'pet-positions.json'); }
+function readPositions() { try { return JSON.parse(fsPos.readFileSync(positionsFile(), 'utf8')); } catch { return {}; } }
+ipcMain.on('pet:get-pos', (event, id) => {
+  const saved = readPositions()[String(id)];
+  event.returnValue = saved && Number.isFinite(saved.rx) && Number.isFinite(saved.ry) ? saved : null;
+});
+ipcMain.on('pet:save-pos', (_event, id, pos) => {
+  if (!id) return;
+  const all = readPositions();
+  if (pos && Number.isFinite(pos.rx) && Number.isFinite(pos.ry)) all[String(id)] = { rx: pos.rx, ry: pos.ry };
+  else delete all[String(id)];
+  try { fsPos.mkdirSync(pathPos.dirname(positionsFile()), { recursive: true }); fsPos.writeFileSync(positionsFile(), JSON.stringify(all)); } catch {}
+});
 
 module.exports = { registerIpc };

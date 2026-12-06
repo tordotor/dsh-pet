@@ -391,7 +391,7 @@ Object.assign(PetSprite.prototype, {
     this.stopThrow();
     this.stopMove();
     this.customPos = null;
-    try { localStorage.removeItem('dsh-pet:pos:' + this.pet.id); } catch {}
+    try { window.petBridge?.savePetPos?.(this.pet.id, null); } catch {}
     this.position();
   },
 

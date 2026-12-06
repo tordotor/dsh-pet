@@ -193,7 +193,7 @@ class PetSprite {
     if (!this.customPos && !this._posRestored) {
       this._posRestored = true;
       try {
-        const saved = JSON.parse(localStorage.getItem('dsh-pet:pos:' + this.pet.id) || 'null');
+        const saved = window.petBridge?.getPetPos?.(this.pet.id) || null;
         if (saved && Number.isFinite(saved.rx) && Number.isFinite(saved.ry)) this.customPos = saved;
       } catch {}
     }

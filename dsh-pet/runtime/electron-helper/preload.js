@@ -30,6 +30,13 @@ contextBridge.exposeInMainWorld('petBridge', {
       marginT,
     });
   },
+  /** Позиция перетаскивания, переживает рестарт helper (файл в userData). */
+  getPetPos(id) {
+    try { return ipcRenderer.sendSync('pet:get-pos', String(id)) || null; } catch { return null; }
+  },
+  savePetPos(id, pos) {
+    try { ipcRenderer.send('pet:save-pos', String(id), pos ? { rx: pos.rx, ry: pos.ry } : null); } catch {}
+  },
   // 点击穿透翻转：窗口默认整窗穿透，渲染端在光标进出身体命中区时上报。
   setInteractive(interactive) {
     ipcRenderer.send('pet:set-interactive', !!interactive);
