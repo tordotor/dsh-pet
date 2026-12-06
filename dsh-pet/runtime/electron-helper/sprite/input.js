@@ -222,6 +222,7 @@ Object.assign(PetSprite.prototype, {
         } else {
           // customPos 语义 = 宠物中心的比例（position() 用 rx*W - halfW 还原左上角），松手无边界夹取
           this.customPos = { rx: (px + this.halfW) / VIEW.w, ry: (py + this.halfH) / VIEW.h };
+          try { localStorage.setItem('dsh-pet:pos:' + this.pet.id, JSON.stringify(this.customPos)); } catch {}
           this.position();
           // 释放后的最终窗口位置：冒烟断言「释放不位移」用
           window.__dshPetDebug.lastDragRelease = { x: this.pos.x, y: this.pos.y };
@@ -233,7 +234,7 @@ Object.assign(PetSprite.prototype, {
   /**
    * 本窗口是否必须保持可交互（= 我正在用这个窗口的鼠标输入）。
    *
-   * 来源是拖拽中 / 右键菜单开着 / 对话或待办弹窗开着（外加可点的余额、工作与说话气泡）：它们都靠窗口级鼠标事件驱动，
+   * 来源是拖拽中 / 右键菜单开着 / Диалог或待办弹窗开着（外加可点的余额、工作与说话气泡）：它们都靠窗口级鼠标事件驱动，
    * 窗口一变回穿透输入链就断（拖拽定格、松手也没人报 pointerup）。
    * 这是渲染端专有的知识，主进程无从推断；同时上报控件矩形，菜单/聊天框外仍继续穿透。
    */
@@ -342,7 +343,7 @@ Object.assign(PetSprite.prototype, {
       this.setInteractive(true);
       return;
     }
-    // 右键菜单/对话弹窗/待办面板开启：整窗保持可交互，关闭后恢复命中区判定
+    // 右键菜单/Диалог弹窗/待办面板开启：整窗保持可交互，关闭后恢复命中区判定
     if (this.menuOpen || this.chatOpen || this.todoOpen) {
       this.syncInputRegions(); // 级联菜单按悬停增减面板，及时更新占用区域
       this.setInteractive(true);
@@ -433,7 +434,7 @@ Object.assign(PetSprite.prototype, {
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
   },
 
-  /** 松手：第一张图片直接开对话并挂成待发送图；不是图片就当没发生。 */
+  /** 松手：第一张图片直接开Диалог并挂成待发送图；不是图片就当没发生。 */
   onDropImage(e) {
     const file = S.firstImageFile(e.dataTransfer);
     if (!file) return;
@@ -441,7 +442,7 @@ Object.assign(PetSprite.prototype, {
     this.showChatFromMenu(file);
   },
 
-  /** 悬停快捷键：按住 M 说话、L 开对话、S 截图、Z 切换睡/醒、D 开关待办、1-4 切显示位置。 */
+  /** 悬停快捷键：按住 M 说话、L 开Диалог、S 截图、Z 切换睡/醒、D 开关待办、1-4 切显示位置。 */
   onHotkey(e) {
     // 按住说话先判：它要吃掉按住期间的自动重复，晚一步就会被输入框收走
     if (this.hearHold.onKeyDown(e)) {

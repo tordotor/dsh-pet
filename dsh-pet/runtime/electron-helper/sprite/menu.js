@@ -8,7 +8,7 @@
 'use strict';
 
 // 菜单首项文案随宿主形态变：桌面应用唤起主窗口，独立模式打开本机 AI 设置页，web 宿主打开站点。
-const OPEN_LABEL = { desktop: '打开软件', standalone: '打开 AI 设置', web: '打开网站' };
+const OPEN_LABEL = { desktop: 'Открыть приложение', standalone: 'Настройки ИИ', web: 'Открыть сайт' };
 
 /** 睡觉拒绝台词的气泡时长（ms）：比默认 10s 略短，它只是「被打扰了」的一句回绝。 */
 const SLEEP_REFUSE_BUBBLE_MS = 8000;
@@ -20,9 +20,9 @@ Object.assign(PetSprite.prototype, {
     e.preventDefault();
     this.stopThrow(); // 菜单弹出前停住飞行中的宠物
     this.stopMove(); // 菜单悬停期间宠物不漫游
-    // 桌面专属工具根项 + 共享菜单树（动作 → 分类 → 具体动画）。碎碎念/对话无条件显示：手动触发
+    // 桌面专属工具根项 + 共享菜单树（动作 → 分类 → 具体动画）。碎碎念/Диалог无条件显示：手动触发
     // 不受 whisperEnabled 限制（该字段只影响自动轮询）。首项文案与去向随宿主形态变，见 OPEN_LABEL。
-    // 顺序：打开软件 / 余额 / 待办 / 碎碎念 / 对话 / 配图 / 睡觉 → 动作树 → 显示位置 / 重载配置 / 回到初始位置。
+    // 顺序：打开软件 / 余额 / 待办 / 碎碎念 / Диалог / 配图 / 睡觉 → 动作树 → 显示位置 / 重载配置 / 回到初始位置。
     const tools = [
       {
         label: OPEN_LABEL[OPEN_TARGET],
@@ -38,7 +38,7 @@ Object.assign(PetSprite.prototype, {
       { label: S.MENU_LABELS.whisper, action: 'whisper' },
       { label: S.MENU_LABELS.chat, action: 'chat', hint: S.CHAT_HOTKEY_HINT },
     ];
-    // 「配图」：与浏览器端同一份分支（纳入对话的配图 / 其他），点一张就用它说一句；没有可用图时
+    // 「配图」：与浏览器端同一份分支（纳入Диалог的配图 / 其他），点一张就用它说一句；没有可用图时
     // 返回 null，整项不出现。数据来自拍平层吹入的条目级字段（this.pet.memes / chatImageEnabled /
     // chatImageLimit），与网页端同一个 flattenConfigPets；缩略图走 BASE 的 /pic/memes 绝对地址
     // （桌面窗口是 file://，相对路径取不到图）。
@@ -48,8 +48,8 @@ Object.assign(PetSprite.prototype, {
     // 排在「配图」之后、动作树之前（与浏览器端的菜单同一排法）。
     // 该条目没配 animations.sleep 就整项不出现——与配置注释「不写 = 没有睡觉功能」一致。
     if (Array.isArray(this.animations.sleep) && this.animations.sleep.length > 0) {
-      if (this.sleeping) tools.push({ label: '起来', action: 'wake', hint: S.SLEEP_HOTKEY_HINT });
-      else tools.push({ label: '睡觉', action: 'sleep', hint: S.SLEEP_HOTKEY_HINT });
+      if (this.sleeping) tools.push({ label: 'Проснуться', action: 'wake', hint: S.SLEEP_HOTKEY_HINT });
+      else tools.push({ label: 'Спать', action: 'sleep', hint: S.SLEEP_HOTKEY_HINT });
     }
     // 动作树之后是维护类：显示位置 → 重载配置 → 回到初始位置。
     const tail = [
@@ -98,7 +98,7 @@ Object.assign(PetSprite.prototype, {
     this.closeMenu();
     if (!leaf || typeof leaf !== 'object') return;
     // 睡觉：打扰类动作在点击这一刻就拒绝——弹一句台词，什么都不执行。持锁时让路（锁=控制权交给第三方）。
-    // 对话弹窗、待办面板、点播动画都是渲染端行为，宿主闸门拦不到；两端用同一份放行判定。
+    // Диалог弹窗、待办面板、点播动画都是渲染端行为，宿主闸门拦不到；两端用同一份放行判定。
     if (this.sleeping && !this.frozen && !fromHost && !S.isSleepAllowedAction(leaf.action)) {
       const pool = Array.isArray(this.pet.sleepRefuseTexts) ? this.pet.sleepRefuseTexts : [];
       const text = pool[Math.floor(Math.random() * pool.length)];
@@ -140,7 +140,7 @@ Object.assign(PetSprite.prototype, {
       return;
     }
     if (leaf.action === 'chat') {
-      this.showChatFromMenu(); // 打开对话弹窗（记忆经 host /chat 读写，浏览器/桌面同一实例共享）
+      this.showChatFromMenu(); // 打开Диалог弹窗（记忆经 host /chat 读写，浏览器/桌面同一实例共享）
       return;
     }
     if (leaf.action === 'todo') {
@@ -204,7 +204,7 @@ Object.assign(PetSprite.prototype, {
 
   // 「查询天气」菜单：与余额同一条路——POST 动作让宿主强制刷新并写 sections.env，
   // 本端什么都不用做，叶子变了由轮询分发到 showEnvNow。fresh=1 是用户点这个按钮的唯一意义：
-  // 平时对话走缓存（天气 1 小时），手动查必须拿现在的。
+  // 平时Диалог走缓存（天气 1 小时），手动查必须拿现在的。
   showEnvironmentFromMenu() {
     S.postAction(ENVIRONMENT_URL + '?pet=' + encodeURIComponent(this.pet.id) + '&surface=desktop&fresh=1')
       .then((ok) => {
@@ -235,7 +235,7 @@ Object.assign(PetSprite.prototype, {
       });
   },
 
-  // 「对话」菜单：最简输入框（shared 组件）——回车发送后弹窗消失，回复用碎碎念同款显示（说话动画 +
+  // 「Диалог」菜单：最简输入框（shared 组件）——回车发送后弹窗消失，回复用碎碎念同款显示（说话动画 +
   // 气泡 10s），只多一步用户输入。记忆经宿主 /chat 读写，同一实例的浏览器与桌面共享。
   // 弹窗跟随身体命中区 this.hit（桌宠在视频中间，视频框右上角 ≠ 宠物右上角），超出视口自动夹回；
   // 弹窗是窗口内 DOM，期间整窗保持可交互，关闭后恢复命中区穿透。
@@ -322,7 +322,7 @@ Object.assign(PetSprite.prototype, {
       onPlace: () => this.syncInputRegions(),
       onSent: () => {
         // 发送成功：回复已写进 S → 版本号变 → 挂着的长轮询立刻返回并弹气泡
-        console.info('[dsh-pet] 对话已发送 pet=' + this.pet.id);
+        console.info('[dsh-pet] Диалог已发送 pet=' + this.pet.id);
       },
       onClose: () => {
         this.chatMount = null;
@@ -391,6 +391,7 @@ Object.assign(PetSprite.prototype, {
     this.stopThrow();
     this.stopMove();
     this.customPos = null;
+    try { localStorage.removeItem('dsh-pet:pos:' + this.pet.id); } catch {}
     this.position();
   },
 
